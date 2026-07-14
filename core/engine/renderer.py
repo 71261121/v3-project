@@ -233,7 +233,7 @@ def generate_love_image(
     """
     W, H  = 1080, 1920
     CX    = W // 2
-    MAX_W = 760
+    MAX_W = 780
     MAX_H = H * 0.65
 
     pal  = PALETTES.get(template, PALETTES["soft_dawn"])
@@ -241,9 +241,9 @@ def generate_love_image(
     qfp, hfp = _find_fonts(root)
 
     SIZE_MAP = {
-        "short":  (68, 19, 13),
-        "medium": (46, 18, 13),
-        "long":   (34, 16, 12),
+        "short":  (72, 22, 13),
+        "medium": (50, 20, 13),
+        "long":   (36, 17, 12),
     }
     base_q, base_h, base_w = SIZE_MAP.get(typography_hint, SIZE_MAP["medium"])
 
@@ -263,46 +263,38 @@ def generate_love_image(
     # also scale UP for short text, bounded by MAX_SCALE so a tiny quote never
     # balloons into an ugly oversized word. Long quotes still scale down
     # exactly as before — that logic is untouched.
-    MIN_FILL = MAX_H * 0.40
-    MAX_SCALE = 1.6
-
     stanzas_raw = (text or "").split("\n\n")
+    scale = 1.0
 
-    def _measure(scale_val):
-        cur = max(22, int(base_q * scale_val))
-        lsp_ = int(cur * 0.52)
-        esp_ = int(cur * 1.90)
-        font_ = _lf([qfp] if qfp else [], cur)
-        total = 0
-        wrapped_ = []
+    while True:
+        cur_sz = max(22, int(base_q * scale))
+        lsp    = int(cur_sz * 0.50)
+        esp    = int(cur_sz * 1.85)
+
+        q_font     = _lf([qfp] if qfp else [], cur_sz)
+        total_qh   = 0
+        wrapped    = []
+
         for st in stanzas_raw:
             sl = []
             for ln in st.split("\n"):
-                sl.extend(_wrap(ln, font_, MAX_W, _md))
-            wrapped_.append(sl)
+                sl.extend(_wrap(ln, q_font, MAX_W, _md))
+            wrapped.append(sl)
             for l in sl:
-                total += _th(l, font_, _md) + lsp_
-            total += esp_
-        return cur, lsp_, esp_, font_, total, wrapped_
+                total_qh += _th(l, q_font, _md) + lsp
+            total_qh += esp
 
-    scale = 1.0
-    cur_sz, lsp, esp, q_font, total_qh, final_stanzas = _measure(scale)
-
-    if total_qh < MIN_FILL:
-        while total_qh < MIN_FILL and scale < MAX_SCALE:
-            scale += 0.05
-            cur_sz, lsp, esp, q_font, total_qh, final_stanzas = _measure(scale)
-    else:
-        while total_qh > MAX_H and cur_sz > 22:
-            scale -= 0.04
-            cur_sz, lsp, esp, q_font, total_qh, final_stanzas = _measure(scale)
+        if total_qh <= MAX_H or cur_sz <= 22:
+            final_stanzas = wrapped
+            break
+        scale -= 0.04
 
     overflow = (cur_sz <= 22) and (total_qh > MAX_H)
 
     # ── Layout constants ──────────────────────────────────────────────────────
-    RL, DR, GAP, RH, RG = 52, 3, 22, 1, 26
-    LH  = base_h + 18
-    QP, QO = 34, 28
+    RL, DR, GAP, RH, RG = 60, 4, 22, 1, 22
+    LH  = base_h + 16
+    QP, QO = 30, 26
     WH  = base_w + 12
 
     block_h = RH + RG + LH + QP + total_qh + QO + RH + RG + WH
