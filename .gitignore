@@ -1,0 +1,30 @@
+# Quote Automation V3 — .gitignore
+
+# Python cache
+__pycache__/
+
+# Environment secrets
+.env
+.env.*
+
+# Data (processed output, images)
+data/
+
+# Quarantine (old backups, ranking HTMLs)
+_quarantine/
+
+# Logs & temp
+*.log
+output/
+debug_output/
+
+# OS junk
+Thumbs.db
+Desktop.ini
+
+# LiteLLM cache
+litellm_cache/
+
+# Backup files
+renderer_backup_*.py
+*_backup_*

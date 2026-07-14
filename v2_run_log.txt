@@ -1,0 +1,313 @@
+Starting V2 pipeline on E:\quote_automation_v2\data\input\filtered_wordsbykris
+Queue size: 20 (tier_filter=None, limit=20, parallel=1)
+======================================================================
+
+[1/20] 5% | rank_303_1103636765198796
+----------------------------------------------------------------------
+  [VISION OCR] Processing image: slide_01.jpg
+  [LLMClient ERROR] attempt 1: Connection error: [WinError 10061] No connection could be made because the target machine actively refused it
+  [RETRY] Waiting 4.5s before attempt 2...
+  [LLMClient ERROR] attempt 2: Connection error: [WinError 10061] No connection could be made because the target machine actively refused it
+  [RETRY] Waiting 11.6s before attempt 3...
+  [LLMClient ERROR] attempt 3: Connection error: [WinError 10061] No connection could be made because the target machine actively refused it
+  [RETRY] Waiting 6.8s before attempt 4...
+  [LLMClient ERROR] attempt 4: Connection error: [WinError 10061] No connection could be made because the target machine actively refused it
+  [RETRY] Waiting 10.9s before attempt 5...
+  [LLMClient ERROR] attempt 5: Connection error: [WinError 10061] No connection could be made because the target machine actively refused it
+  [RETRY] Waiting 17.2s before attempt 6...
+  [LLMClient ERROR] attempt 6: Connection error: [WinError 10061] No connection could be made because the target machine actively refused it
+  [VISION OCR ERROR] Connection error: [WinError 10061] No connection could be made because the target machine actively refused it
+  [ERROR] rank_303_1103636765198796: Vision Agent found no valid quote text in the image. Aborting early.
+Traceback (most recent call last):
+  File "E:\quote_automation_v2\run.py", line 240, in run
+    result = self.run_folder(folder_name, folder_path)
+  File "E:\quote_automation_v2\run.py", line 398, in run_folder
+    raise ValueError("Vision Agent found no valid quote text in the image. Aborting early.")
+ValueError: Vision Agent found no valid quote text in the image. Aborting early.
+
+[2/20] 10% | rank_304_1289491653279972 | ETA: 0m 0s
+----------------------------------------------------------------------
+  [VISION OCR] Processing image: slide_01.jpg
+  [LLMClient ERROR] attempt 1: Connection error: [WinError 10061] No connection could be made because the target machine actively refused it
+  [RETRY] Waiting 4.3s before attempt 2...
+  [LLMClient ERROR] attempt 2: Connection error: [WinError 10061] No connection could be made because the target machine actively refused it
+  [RETRY] Waiting 9.4s before attempt 3...
+  [LLMClient ERROR] attempt 3: Connection error: [WinError 10061] No connection could be made because the target machine actively refused it
+  [RETRY] Waiting 5.0s before attempt 4...
+  [LLMClient ERROR] attempt 4: Connection error: [WinError 10061] No connection could be made because the target machine actively refused it
+  [RETRY] Waiting 17.7s before attempt 5...
+  [LLMClient ERROR] attempt 5: Connection error: [WinError 10061] No connection could be made because the target machine actively refused it
+  [RETRY] Waiting 21.1s before attempt 6...
+  [LLMClient ERROR] attempt 6: Connection error: [WinError 10061] No connection could be made because the target machine actively refused it
+  [VISION OCR ERROR] Connection error: [WinError 10061] No connection could be made because the target machine actively refused it
+  [ERROR] rank_304_1289491653279972: Vision Agent found no valid quote text in the image. Aborting early.
+Traceback (most recent call last):
+  File "E:\quote_automation_v2\run.py", line 240, in run
+    result = self.run_folder(folder_name, folder_path)
+  File "E:\quote_automation_v2\run.py", line 398, in run_folder
+    raise ValueError("Vision Agent found no valid quote text in the image. Aborting early.")
+ValueError: Vision Agent found no valid quote text in the image. Aborting early.
+
+[3/20] 15% | rank_305_1111319931097146 | ETA: 0m 0s
+----------------------------------------------------------------------
+  [VISION OCR] Processing image: slide_01.jpg
+  [LLMClient ERROR] attempt 1: Connection error: [WinError 10061] No connection could be made because the target machine actively refused it
+  [RETRY] Waiting 9.5s before attempt 2...
+  [LLMClient ERROR] attempt 2: Connection error: [WinError 10061] No connection could be made because the target machine actively refused it
+  [RETRY] Waiting 9.8s before attempt 3...
+  [LLMClient ERROR] attempt 3: Connection error: [WinError 10061] No connection could be made because the target machine actively refused it
+  [RETRY] Waiting 6.0s before attempt 4...
+  [LLMClient ERROR] attempt 4: Connection error: [WinError 10061] No connection could be made because the target machine actively refused it
+  [RETRY] Waiting 14.4s before attempt 5...
+  [LLMClient ERROR] attempt 5: Connection error: [WinError 10061] No connection could be made because the target machine actively refused it
+  [RETRY] Waiting 20.9s before attempt 6...
+  [LLMClient ERROR] attempt 6: Connection error: [WinError 10061] No connection could be made because the target machine actively refused it
+  [VISION OCR ERROR] Connection error: [WinError 10061] No connection could be made because the target machine actively refused it
+  [ERROR] rank_305_1111319931097146: Vision Agent found no valid quote text in the image. Aborting early.
+Traceback (most recent call last):
+  File "E:\quote_automation_v2\run.py", line 240, in run
+    result = self.run_folder(folder_name, folder_path)
+  File "E:\quote_automation_v2\run.py", line 398, in run_folder
+    raise ValueError("Vision Agent found no valid quote text in the image. Aborting early.")
+ValueError: Vision Agent found no valid quote text in the image. Aborting early.
+
+[4/20] 20% | rank_306_1319477620281375 | ETA: 0m 0s
+----------------------------------------------------------------------
+  [VISION OCR] Processing image: slide_01.jpg
+  [LLMClient ERROR] attempt 1: Connection error: [WinError 10061] No connection could be made because the target machine actively refused it
+  [RETRY] Waiting 7.2s before attempt 2...
+  [LLMClient SUCCESS] Model: google-gemini-fast | Time: 6056ms | Tokens: 2756 | Attempt: 2
+  [LLMClient SUCCESS] Model: google-gemini-fast | Time: 27581ms | Tokens: 3433 | Attempt: 1
+  [LLMClient SUCCESS] Model: google-gemini-fast | Time: 779ms | Tokens: 573 | Attempt: 1
+  Attempt 1: sim=0.935, pw=0, judge=True -> The rewrite maintains the original meaning perfectly while improving the flow with a minor word change.
+  [VERIFIED] rank_306_1319477620281375 -> E:\quote_automation_v2\data\verified\rank_306_1319477620281375 (template=rose)
+  [VERIFIED] rank_306_1319477620281375 | template=rose
+
+[5/20] 25% | rank_307_1122265856669220 | ETA: 2m 40s
+----------------------------------------------------------------------
+  [VERIFIED] rank_307_1122265856669220 -> E:\quote_automation_v2\data\verified\rank_307_1122265856669220 (template=forest)
+  [VERIFIED] rank_307_1122265856669220 | template=forest
+
+[6/20] 30% | rank_308_1145346844361121 | ETA: 2m 24s
+----------------------------------------------------------------------
+  [VERIFIED] rank_308_1145346844361121 -> E:\quote_automation_v2\data\verified\rank_308_1145346844361121 (template=rose)
+  [VERIFIED] rank_308_1145346844361121 | template=rose
+
+[7/20] 35% | rank_309_1304341085128362 | ETA: 2m 9s
+----------------------------------------------------------------------
+  [VISION OCR] Processing image: slide_01.jpg
+  [LLMClient SUCCESS] Model: google-gemini-fast | Time: 1622ms | Tokens: 2786 | Attempt: 1
+  [LLMClient SUCCESS] Model: google-gemini-fast | Time: 1173ms | Tokens: 1681 | Attempt: 1
+  [LLMClient SUCCESS] Model: google-gemini-fast | Time: 833ms | Tokens: 635 | Attempt: 1
+  Attempt 1: sim=0.924, pw=0, judge=True -> The changes (erase to delete, protect to guard) are minor synonyms that maintain the original meaning and tone.
+  [LLMClient SUCCESS] Model: google-gemini-fast | Time: 1977ms | Tokens: 1777 | Attempt: 1
+  [VERIFIED] rank_309_1304341085128362 -> E:\quote_automation_v2\data\verified\rank_309_1304341085128362 (template=forest)
+  [VERIFIED] rank_309_1304341085128362 | template=forest
+
+[8/20] 40% | rank_310_1188103936752078 | ETA: 1m 56s
+----------------------------------------------------------------------
+  [VISION OCR] Processing image: slide_01.jpg
+  [LLMClient SUCCESS] Model: google-gemini-fast | Time: 2115ms | Tokens: 2964 | Attempt: 1
+  [LLMClient SUCCESS] Model: google-gemini-fast | Time: 1540ms | Tokens: 1844 | Attempt: 1
+  [LLMClient SUCCESS] Model: google-gemini-fast | Time: 15700ms | Tokens: 1818 | Attempt: 1
+  Attempt 1: sim=0.893, pw=0, judge=True -> Minor synonym swaps preserve meaning and natural voice without catastrophic changes.
+  [VERIFIED] rank_310_1188103936752078 -> E:\quote_automation_v2\data\verified\rank_310_1188103936752078 (template=slate)
+  [VERIFIED] rank_310_1188103936752078 | template=slate
+
+[9/20] 45% | rank_311_1285036330392171 | ETA: 1m 46s
+----------------------------------------------------------------------
+  [ERROR] rank_311_1285036330392171: [WinError 32] The process cannot access the file because it is being used by another process: 'E:\\quote_automation_v2\\data\\verified\\master_dataset.jsonl.tmp' -> 'E:\\quote_automation_v2\\data\\verified\\master_dataset.jsonl'
+Traceback (most recent call last):
+  File "E:\quote_automation_v2\run.py", line 240, in run
+    result = self.run_folder(folder_name, folder_path)
+  File "E:\quote_automation_v2\run.py", line 484, in run_folder
+    self._update_master_dataset(audit, validated_input, raw_ocr, cleaned_text, distanced_text, caption_data, render_result)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\quote_automation_v2\run.py", line 661, in _update_master_dataset
+    temp_file.replace(master_file)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "C:\Users\mdsal\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py", line 780, in replace
+    os.replace(self, target)
+    ~~~~~~~~~~^^^^^^^^^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 'E:\\quote_automation_v2\\data\\verified\\master_dataset.jsonl.tmp' -> 'E:\\quote_automation_v2\\data\\verified\\master_dataset.jsonl'
+
+[10/20] 50% | rank_312_1085975190298287 | ETA: 1m 26s
+----------------------------------------------------------------------
+  [VISION OCR] Processing image: slide_01.jpg
+  [LLMClient SUCCESS] Model: google-gemini-fast | Time: 2247ms | Tokens: 2687 | Attempt: 1
+  [LLMClient SUCCESS] Model: google-gemini-fast | Time: 1900ms | Tokens: 1574 | Attempt: 1
+  [LLMClient SUCCESS] Model: google-gemini-fast | Time: 967ms | Tokens: 531 | Attempt: 1
+  Attempt 1: sim=0.798, pw=0, judge=True -> The rewrite maintains the original meaning while improving the flow, and the changes are within the allowed limit.
+  [LLMClient SUCCESS] Model: google-gemini-fast | Time: 6700ms | Tokens: 1511 | Attempt: 1
+  [VERIFIED] rank_312_1085975190298287 -> E:\quote_automation_v2\data\verified\rank_312_1085975190298287 (template=graphite)
+  [VERIFIED] rank_312_1085975190298287 | template=graphite
+
+[11/20] 55% | rank_313_1152049567024182 | ETA: 1m 15s
+----------------------------------------------------------------------
+  [LLMClient SUCCESS] Model: google-gemini-fast | Time: 87973ms | Tokens: 3476 | Attempt: 1
+  [LLMClient SUCCESS] Model: google-gemini-fast | Time: 6950ms | Tokens: 935 | Attempt: 1
+  Attempt 1: sim=0.906, pw=0, judge=True -> Only a minor synonym swap ('just' to 'simply') and a line break; meaning and voice preserved.
+  [LLMClient SUCCESS] Model: google-gemini-fast | Time: 2121ms | Tokens: 1734 | Attempt: 1
+  [VERIFIED] rank_313_1152049567024182 -> E:\quote_automation_v2\data\verified\rank_313_1152049567024182 (template=amber)
+  [VERIFIED] rank_313_1152049567024182 | template=amber
+
+[12/20] 60% | rank_314_1155103840052088 | ETA: 2m 22s
+----------------------------------------------------------------------
+  [VISION OCR] Processing image: slide_01.jpg
+  [LLMClient SUCCESS] Model: google-gemini-fast | Time: 2737ms | Tokens: 2858 | Attempt: 1
+  [LLMClient SUCCESS] Model: google-gemini-fast | Time: 1371ms | Tokens: 1716 | Attempt: 1
+  [LLMClient SUCCESS] Model: google-gemini-fast | Time: 1062ms | Tokens: 666 | Attempt: 1
+  Attempt 1: sim=0.821, pw=0, judge=True -> The rewrite maintains the original meaning and tone while successfully adhering to the constraint of minimal changes.
+  [LLMClient SUCCESS] Model: google-gemini-fast | Time: 2130ms | Tokens: 1856 | Attempt: 1
+  [VERIFIED] rank_314_1155103840052088 -> E:\quote_automation_v2\data\verified\rank_314_1155103840052088 (template=ivory)
+  [VERIFIED] rank_314_1155103840052088 | template=ivory
+
+[13/20] 65% | rank_315_1155972089965263 | ETA: 2m 1s
+----------------------------------------------------------------------
+  [VISION OCR] Processing image: slide_01.jpg
+  [LLMClient SUCCESS] Model: google-gemini-fast | Time: 2550ms | Tokens: 2902 | Attempt: 1
+  [LLMClient SUCCESS] Model: google-gemini-fast | Time: 1150ms | Tokens: 1776 | Attempt: 1
+  [LLMClient SUCCESS] Model: google-gemini-fast | Time: 765ms | Tokens: 721 | Attempt: 1
+  Attempt 1: sim=0.940, pw=0, judge=True -> The changes are minimal, maintain the original meaning, and improve the flow.
+  [LLMClient SUCCESS] Model: google-gemini-fast | Time: 1548ms | Tokens: 1820 | Attempt: 1
+  [VERIFIED] rank_315_1155972089965263 -> E:\quote_automation_v2\data\verified\rank_315_1155972089965263 (template=slate)
+  [VERIFIED] rank_315_1155972089965263 | template=slate
+
+[14/20] 70% | rank_316_1109245097971296 | ETA: 1m 41s
+----------------------------------------------------------------------
+  [VISION OCR] Processing image: slide_01.jpg
+  [LLMClient SUCCESS] Model: google-gemini-fast | Time: 3223ms | Tokens: 1705 | Attempt: 1
+  [LLMClient ERROR] attempt 1: Client error '429 Too Many Requests' for url 'http://localhost:4007/v1/chat/completions'
+  [RETRY] Waiting 45.8s before attempt 2...
+  [LLMClient SUCCESS] Model: google-gemini-fast | Time: 3425ms | Tokens: 1552 | Attempt: 2
+  [LLMClient SUCCESS] Model: google-gemini-fast | Time: 800ms | Tokens: 500 | Attempt: 1
+  Attempt 1: sim=0.751, pw=0, judge=True -> The changes are minimal and preserve the original meaning and tone.
+  [VERIFIED] rank_316_1109245097971296 -> E:\quote_automation_v2\data\verified\rank_316_1109245097971296 (template=slate)
+  [VERIFIED] rank_316_1109245097971296 | template=slate
+
+[15/20] 75% | rank_317_1129564025939403 | ETA: 1m 23s
+----------------------------------------------------------------------
+  [VERIFIED] rank_317_1129564025939403 -> E:\quote_automation_v2\data\verified\rank_317_1129564025939403 (template=rose)
+  [VERIFIED] rank_317_1129564025939403 | template=rose
+
+[16/20] 80% | rank_318_1085388387023634 | ETA: 1m 7s
+----------------------------------------------------------------------
+  [VERIFIED] rank_318_1085388387023634 -> E:\quote_automation_v2\data\verified\rank_318_1085388387023634 (template=graphite)
+  [VERIFIED] rank_318_1085388387023634 | template=graphite
+
+[17/20] 85% | rank_319_1300093148886489 | ETA: 1m 18s
+----------------------------------------------------------------------
+  [LLMClient SUCCESS] Model: google-gemini-fast | Time: 1294ms | Tokens: 1633 | Attempt: 1
+  [LLMClient SUCCESS] Model: google-gemini-fast | Time: 800ms | Tokens: 590 | Attempt: 1
+  Attempt 1: sim=0.884, pw=0, judge=True -> The rewrite maintains the original meaning while adhering to the constraint of minimal changes, and the formatting improvements enhance readability.
+  [LLMClient SUCCESS] Model: google-gemini-fast | Time: 1777ms | Tokens: 1763 | Attempt: 1
+  [ERROR] rank_319_1300093148886489: [WinError 5] Access is denied: 'E:\\quote_automation_v2\\data\\verified\\master_dataset.jsonl.tmp' -> 'E:\\quote_automation_v2\\data\\verified\\master_dataset.jsonl'
+Traceback (most recent call last):
+  File "E:\quote_automation_v2\run.py", line 240, in run
+    result = self.run_folder(folder_name, folder_path)
+  File "E:\quote_automation_v2\run.py", line 484, in run_folder
+    self._update_master_dataset(audit, validated_input, raw_ocr, cleaned_text, distanced_text, caption_data, render_result)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\quote_automation_v2\run.py", line 661, in _update_master_dataset
+    temp_file.replace(master_file)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "C:\Users\mdsal\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py", line 780, in replace
+    os.replace(self, target)
+    ~~~~~~~~~~^^^^^^^^^^^^^^
+PermissionError: [WinError 5] Access is denied: 'E:\\quote_automation_v2\\data\\verified\\master_dataset.jsonl.tmp' -> 'E:\\quote_automation_v2\\data\\verified\\master_dataset.jsonl'
+
+[18/20] 90% | rank_320_1329881969240940 | ETA: 0m 55s
+----------------------------------------------------------------------
+  [VISION OCR] Processing image: slide_01.jpg
+  [LLMClient SUCCESS] Model: google-gemini-fast | Time: 2199ms | Tokens: 2773 | Attempt: 1
+  [LLMClient SUCCESS] Model: google-gemini-fast | Time: 1489ms | Tokens: 1649 | Attempt: 1
+  [LLMClient SUCCESS] Model: google-gemini-fast | Time: 856ms | Tokens: 602 | Attempt: 1
+  Attempt 1: sim=0.807, pw=0, judge=True -> The rewrite maintains the original meaning and tone while adhering to the constraint of minimal changes.
+  [LLMClient SUCCESS] Model: google-gemini-fast | Time: 1755ms | Tokens: 1753 | Attempt: 1
+  [ERROR] rank_320_1329881969240940: [WinError 32] The process cannot access the file because it is being used by another process: 'E:\\quote_automation_v2\\data\\verified\\master_dataset.jsonl.tmp' -> 'E:\\quote_automation_v2\\data\\verified\\master_dataset.jsonl'
+Traceback (most recent call last):
+  File "E:\quote_automation_v2\run.py", line 240, in run
+    result = self.run_folder(folder_name, folder_path)
+  File "E:\quote_automation_v2\run.py", line 484, in run_folder
+    self._update_master_dataset(audit, validated_input, raw_ocr, cleaned_text, distanced_text, caption_data, render_result)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\quote_automation_v2\run.py", line 661, in _update_master_dataset
+    temp_file.replace(master_file)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "C:\Users\mdsal\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py", line 780, in replace
+    os.replace(self, target)
+    ~~~~~~~~~~^^^^^^^^^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 'E:\\quote_automation_v2\\data\\verified\\master_dataset.jsonl.tmp' -> 'E:\\quote_automation_v2\\data\\verified\\master_dataset.jsonl'
+
+[19/20] 95% | rank_321_1270795041816300 | ETA: 0m 35s
+----------------------------------------------------------------------
+  [VISION OCR] Processing image: slide_01.jpg
+  [LLMClient SUCCESS] Model: google-gemini-fast | Time: 2370ms | Tokens: 2878 | Attempt: 1
+  [LLMClient SUCCESS] Model: google-gemini-fast | Time: 1775ms | Tokens: 1755 | Attempt: 1
+  [LLMClient SUCCESS] Model: google-gemini-fast | Time: 1091ms | Tokens: 697 | Attempt: 1
+  Attempt 1: sim=0.847, pw=0, judge=True -> The changes are minimal, preserve the original meaning perfectly, and maintain a natural, conversational tone.
+  [LLMClient SUCCESS] Model: google-gemini-fast | Time: 1580ms | Tokens: 1812 | Attempt: 1
+  [ERROR] rank_321_1270795041816300: [WinError 32] The process cannot access the file because it is being used by another process: 'E:\\quote_automation_v2\\data\\verified\\master_dataset.jsonl.tmp' -> 'E:\\quote_automation_v2\\data\\verified\\master_dataset.jsonl'
+Traceback (most recent call last):
+  File "E:\quote_automation_v2\run.py", line 240, in run
+    result = self.run_folder(folder_name, folder_path)
+  File "E:\quote_automation_v2\run.py", line 484, in run_folder
+    self._update_master_dataset(audit, validated_input, raw_ocr, cleaned_text, distanced_text, caption_data, render_result)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\quote_automation_v2\run.py", line 661, in _update_master_dataset
+    temp_file.replace(master_file)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "C:\Users\mdsal\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py", line 780, in replace
+    os.replace(self, target)
+    ~~~~~~~~~~^^^^^^^^^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 'E:\\quote_automation_v2\\data\\verified\\master_dataset.jsonl.tmp' -> 'E:\\quote_automation_v2\\data\\verified\\master_dataset.jsonl'
+
+[20/20] 100% | rank_322_1135507312011741 | ETA: 0m 16s
+----------------------------------------------------------------------
+  [VISION OCR] Processing image: slide_01.jpg
+  [LLMClient SUCCESS] Model: google-gemini-fast | Time: 2994ms | Tokens: 2872 | Attempt: 1
+  [LLMClient SUCCESS] Model: google-gemini-fast | Time: 1291ms | Tokens: 1752 | Attempt: 1
+  [LLMClient SUCCESS] Model: google-gemini-fast | Time: 789ms | Tokens: 698 | Attempt: 1
+  Attempt 1: sim=0.973, pw=0, judge=True -> The change from 'addition' to 'gain' preserves the original meaning perfectly and maintains the natural tone.
+  [LLMClient SUCCESS] Model: google-gemini-fast | Time: 1902ms | Tokens: 1855 | Attempt: 1
+  [ERROR] rank_322_1135507312011741: Expecting value: line 1 column 1 (char 0)
+Traceback (most recent call last):
+  File "E:\quote_automation_v2\run.py", line 240, in run
+    result = self.run_folder(folder_name, folder_path)
+  File "E:\quote_automation_v2\run.py", line 484, in run_folder
+    self._update_master_dataset(audit, validated_input, raw_ocr, cleaned_text, distanced_text, caption_data, render_result)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\quote_automation_v2\run.py", line 596, in _update_master_dataset
+    records.append(json.loads(line))
+                   ~~~~~~~~~~^^^^^^
+  File "C:\Users\mdsal\AppData\Local\Programs\Python\Python313\Lib\json\__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\mdsal\AppData\Local\Programs\Python\Python313\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mdsal\AppData\Local\Programs\Python\Python313\Lib\json\decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+======================================================================
+V2 PIPELINE COMPLETE
+======================================================================
+  Total:     20 posts
+  Verified:  12 ✅
+  Rejected:  8 ❌
+  Workers:   1
+  Time:      10m 25s
+  Speed:     1.9 posts/min
+  Avg time:  15.8s/post
+
+  Stage breakdown:
+    OCR:      61.4s total
+    Distance: 235.0s total
+    Render:   19.3s total
+
+  Checkpoint: {'done': 133, 'failed': 17, 'in_progress': 0, 'total_tracked': 150}
+  LLM stats: {'calls': 43, 'total_tokens': 75869, 'total_cost_usd': 0.3643, 'errors': 20, 'rate_limit_hits': 1, 'connection_errors': 19}
+======================================================================
+[GHOST BACKUP] Reached milestone 300 posts! Creating backup vault...
+[GHOST BACKUP] Backup safely secured at E:\Quote_Automation_Vault\Verified_Backup_300.zip

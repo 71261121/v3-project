@@ -1,0 +1,67 @@
+{
+  "system": {
+    "project_root": "E:\\quote_automation_v3",
+    "llm_proxy_url": "http://localhost:4007",
+    "version": 3
+  },
+  "directories": {
+    "input_data": "E:\\quote_automation_v3\\data\\input\\rank for v3",
+    "processing": "data\\processing",
+    "verified": "data\\verified",
+    "rejected": "data\\rejected",
+    "logs": "data\\logs"
+  },
+  "rendering": {
+    "template_width": 1080,
+    "template_height": 1920,
+    "x_start": 160,
+    "watermark": "@theinnerarchive",
+    "hook_text_default": "A hard truth.",
+    "templates": [
+      "soft_dawn",
+      "velvet_rose",
+      "misty_linen",
+      "dusk_violet",
+      "golden_hour",
+      "sage_whisper",
+      "rose_dust",
+      "midnight_blue",
+      "ivory_silk",
+      "blush_noir"
+    ],
+    "rotation": "sequential",
+    "label_text": "for you"
+  },
+  "ocr": {
+    "confidence_threshold": 0.85,
+    "gpu_enabled": true,
+    "language": [
+      "en"
+    ]
+  },
+  "similarity": {
+    "sweet_spot_min": 0.7,
+    "sweet_spot_max": 0.98,
+    "critical_threshold": 0.99,
+    "char_weight": 0.4,
+    "word_weight": 0.4,
+    "ngram_weight": 0.2
+  },
+  "caption": {
+    "min_words": 70,
+    "max_words": 130,
+    "min_hashtags": 10,
+    "max_hashtags": 16,
+    "dedup_threshold": 0.75
+  },
+  "pipeline": {
+    "max_retries": 3,
+    "retry_delay_seconds": 2,
+    "batch_size": null,
+    "tier_priority": [
+      "VIRAL",
+      "HIGH_PERFORMANCE",
+      "STANDARD"
+    ]
+  }
+}
