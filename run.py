@@ -239,7 +239,10 @@ class Pipeline:
                 try:
                     result = self.run_folder(folder_name, folder_path)
                     processed += 1
-                    succeeded += 1
+                    if result and result.get("status") == "VERIFIED":
+                        succeeded += 1
+                    else:
+                        failed += 1
 
                     # Accumulate stage times
                     if result and "timing" in result:
@@ -587,8 +590,7 @@ class Pipeline:
 
     def _update_master_dataset(self, audit, validated_input, raw_ocr, cleaned_text, distanced_text, caption_data, render_result):
         master_file = self.verified_dir / "master_dataset.jsonl"
-        if not master_file.exists():
-            return
+        # If it doesn't exist, it will be created by the open("a") call below
 
         target_rank = validated_input.get("rank")
         if target_rank is None:
@@ -597,10 +599,11 @@ class Pipeline:
         # Thread-safe master dataset update
         with self._master_dataset_lock:
             records = []
-            with open(master_file, "r", encoding="utf-8") as f:
-                for line in f:
-                    if line.strip():
-                        records.append(json.loads(line))
+            if master_file.exists():
+                with open(master_file, "r", encoding="utf-8") as f:
+                    for line in f:
+                        if line.strip():
+                            records.append(json.loads(line))
 
             updated = False
             for rec in records:
