@@ -16,6 +16,7 @@ for a given folder, instead of re-running everything from scratch.
 import json
 from pathlib import Path
 from collections import Counter
+import threading
 
 STAGES = [
     "PENDING", "VALIDATING", "VALIDATING_DONE",
@@ -31,6 +32,7 @@ STAGES = [
 class Checkpoint:
     def __init__(self, checkpoint_path: str):
         self.path = Path(checkpoint_path)
+        self.lock = threading.Lock()
         self.data = self._load()
 
     def _load(self) -> dict:
@@ -49,14 +51,17 @@ class Checkpoint:
             json.dump(self.data, f, indent=2, ensure_ascii=False)
 
     def save(self, folder: str, stage: str):
-        self.data[folder] = stage
-        self._save()
+        with self.lock:
+            self.data[folder] = stage
+            self._save()
 
     def get_stage(self, folder: str) -> str:
-        return self.data.get(folder, "PENDING")
+        with self.lock:
+            return self.data.get(folder, "PENDING")
 
     def is_done(self, folder: str) -> bool:
-        return self.data.get(folder) == "DONE"
+        with self.lock:
+            return self.data.get(folder) == "DONE"
 
     def should_skip_stage(self, folder: str, stage: str) -> bool:
         """True if this stage was already completed on a previous run."""
@@ -67,13 +72,14 @@ class Checkpoint:
         return curr_idx > stage_done_idx
 
     def get_summary(self) -> dict:
-        counts = Counter(self.data.values())
-        return {
-            "done": counts.get("DONE", 0),
-            "failed": counts.get("FAILED", 0),
-            "in_progress": len(self.data) - counts.get("DONE", 0) - counts.get("FAILED", 0),
-            "total_tracked": len(self.data),
-        }
+        with self.lock:
+            counts = Counter(self.data.values())
+            return {
+                "done": counts.get("DONE", 0),
+                "failed": counts.get("FAILED", 0),
+                "in_progress": len(self.data) - counts.get("DONE", 0) - counts.get("FAILED", 0),
+                "total_tracked": len(self.data),
+            }
 
 
 if __name__ == "__main__":

@@ -69,6 +69,7 @@ class DistancerAgent:
                 hook = parsed.get("hook", "A hard truth.")
                 typography_hint = parsed.get("typography_hint", "medium")
             except Exception as e:
+                print(f"  [Distancer] Warning - JSON parse failed, attempting regex fallback: {e}")
                 # Fatal Bug Fix: Never blindly assign the raw LLM string to distanced!
                 # If JSON fails (e.g. unescaped quotes), we try a safe regex extraction.
                 import re

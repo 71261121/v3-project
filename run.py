@@ -603,22 +603,24 @@ class Pipeline:
                     rec["post_metadata"]["timestamp"] = datetime.now(timezone.utc).isoformat()
                     if "original_input" not in rec:
                         rec["original_input"] = {}
-                    rec["original_input"]["ocr_raw"] = raw_ocr.get("extracted_text", "")
+                    rec["original_input"]["ocr_raw"] = (raw_ocr or {}).get("extracted_text", "")
 
-                    rec["processing_stage"]["ocr_cleaned"] = cleaned_text.get("cleaned_text", "")
+                    if "processing_stage" not in rec:
+                        rec["processing_stage"] = {}
+                    rec["processing_stage"]["ocr_cleaned"] = (cleaned_text or {}).get("cleaned_text", "")
 
                     if "verified_output" not in rec:
                         rec["verified_output"] = {}
-                    rec["verified_output"]["distanced_quote"] = distanced_text.get("distanced_text", "")
-                    rec["verified_output"]["hook"] = distanced_text.get("hook", "")
-                    rec["verified_output"]["final_caption"] = caption_data.get("full_caption", "")
-                    rec["verified_output"]["final_hashtags"] = caption_data.get("hashtags", [])
-                    rec["verified_output"]["template_used"] = render_result.get("template", "unknown")
+                    rec["verified_output"]["distanced_quote"] = (distanced_text or {}).get("distanced_text", "")
+                    rec["verified_output"]["hook"] = (distanced_text or {}).get("hook", "")
+                    rec["verified_output"]["final_caption"] = (caption_data or {}).get("full_caption", "")
+                    rec["verified_output"]["final_hashtags"] = (caption_data or {}).get("hashtags", [])
+                    rec["verified_output"]["template_used"] = (render_result or {}).get("template", "unknown")
 
                     if "quality_metrics" not in rec:
                         rec["quality_metrics"] = {}
-                    rec["quality_metrics"]["similarity_score"] = distanced_text.get("similarity", {}).get("combined_score")
-                    rec["quality_metrics"]["risk_level"] = distanced_text.get("similarity", {}).get("risk_level")
+                    rec["quality_metrics"]["similarity_score"] = (distanced_text or {}).get("similarity", {}).get("combined_score")
+                    rec["quality_metrics"]["risk_level"] = (distanced_text or {}).get("similarity", {}).get("risk_level")
                     updated = True
                     break
 
@@ -632,29 +634,31 @@ class Pipeline:
                         "timestamp": datetime.now(timezone.utc).isoformat()
                     },
                     "original_input": {
-                        "ocr_raw": raw_ocr.get("extracted_text", ""),
-                        "original_caption": validated_input.get("original_caption", ""),
-                        "original_hashtags": validated_input.get("original_hashtags", [])
+                        "ocr_raw": (raw_ocr or {}).get("extracted_text", ""),
+                        "original_caption": (validated_input or {}).get("original_caption", ""),
+                        "original_hashtags": (validated_input or {}).get("original_hashtags", [])
                     },
                     "processing_stage": {
-                        "ocr_cleaned": cleaned_text.get("cleaned_text", "")
+                        "ocr_cleaned": (cleaned_text or {}).get("cleaned_text", "")
                     },
                     "verified_output": {
-                        "distanced_quote": distanced_text.get("distanced_text", ""),
-                        "hook": distanced_text.get("hook", ""),
-                        "final_caption": caption_data.get("full_caption", ""),
-                        "final_hashtags": caption_data.get("hashtags", []),
-                        "template_used": render_result.get("template", "unknown")
+                        "distanced_quote": (distanced_text or {}).get("distanced_text", ""),
+                        "hook": (distanced_text or {}).get("hook", ""),
+                        "final_caption": (caption_data or {}).get("full_caption", ""),
+                        "final_hashtags": (caption_data or {}).get("hashtags", []),
+                        "template_used": (render_result or {}).get("template", "unknown")
                     },
                     "quality_metrics": {
-                        "similarity_score": distanced_text.get("similarity", {}).get("combined_score"),
-                        "risk_level": distanced_text.get("similarity", {}).get("risk_level")
+                        "similarity_score": (distanced_text or {}).get("similarity", {}).get("combined_score"),
+                        "risk_level": (distanced_text or {}).get("similarity", {}).get("risk_level")
                     }
                 }
                 records.append(record)
 
-            # Atomic write
-            temp_file = master_file.with_name(master_file.name + ".tmp")
+            # Atomic write (cross-process safe temp file)
+            import threading
+            import os
+            temp_file = master_file.with_name(f"{master_file.name}.{os.getpid()}.{threading.get_ident()}.tmp")
             with open(temp_file, "w", encoding="utf-8") as f:
                 for rec in records:
                     f.write(json.dumps(rec, ensure_ascii=False) + "\n")

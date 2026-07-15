@@ -26,7 +26,8 @@ class OCRAgent:
         try:
             self.reader = easyocr.Reader(["en"], gpu=gpu)
             self.gpu_active = gpu
-        except Exception:
+        except Exception as e:
+            print(f"  [OCRAgent] Warning - GPU init failed, falling back to CPU: {e}")
             # OCR Failure Recovery path (blueprint Section 8): CPU fallback
             self.reader = easyocr.Reader(["en"], gpu=False)
             self.gpu_active = False
@@ -85,8 +86,9 @@ class OCRAgent:
         then GPU->CPU, then word-by-word before giving up."""
         try:
             return self.reader.readtext(image_path, paragraph=False)
-        except Exception:
+        except Exception as e:
             if self.gpu_active:
+                print(f"  [OCRAgent] Warning - GPU extraction failed, retrying on CPU: {e}")
                 # Retry once on CPU
                 self.reader = easyocr.Reader(["en"], gpu=False)
                 self.gpu_active = False

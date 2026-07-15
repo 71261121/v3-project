@@ -70,7 +70,8 @@ Generate a fresh caption based on the above."""
             parsed = json.loads(result["content"])
             caption_text = parsed.get("caption", "")
             hashtags = parsed.get("hashtags", [])
-        except Exception:
+        except Exception as e:
+            print(f"  [CaptionAgent] Warning - JSON parse failed: {e}")
             content = result["content"]
             hashtags = [w.strip("#") for w in content.split() if w.startswith("#")]
             caption_text = content
