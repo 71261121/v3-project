@@ -386,11 +386,18 @@ class Pipeline:
         cleaned_text = load_json(cleaned_cache)
 
         if not raw_ocr or not cleaned_text:
-            if not validated_input.get("slide_paths"):
-                raise ValueError("Corrupted data: No .jpg images found in folder.")
-            primary_image = validated_input["slide_paths"][0]
+            ocr_txt_path = folder_path / "ocr.txt"
+            if ocr_txt_path.exists():
+                print(f"  [OCR] Found pre-supplied ocr.txt, skipping vision extraction...")
+                with open(ocr_txt_path, "r", encoding="utf-8") as f:
+                    pre_text = f.read().strip()
+                vision_res = {"raw_ocr": pre_text, "cleaned_text": pre_text}
+            else:
+                if not validated_input.get("slide_paths"):
+                    raise ValueError("Corrupted data: No .jpg images found in folder.")
+                primary_image = validated_input["slide_paths"][0]
+                vision_res = self.vision_ocr_agent.extract(primary_image)
 
-            vision_res = self.vision_ocr_agent.extract(primary_image)
             raw_ocr = {"extracted_text": vision_res["raw_ocr"]}
             cleaned_text = {"cleaned_text": vision_res["cleaned_text"]}
 
