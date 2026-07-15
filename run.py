@@ -306,11 +306,11 @@ class Pipeline:
 
                             template = result.get("template_used", "unknown") if result else "unknown"
                             pct = (processed / total_posts) * 100
-                            print(f"  [{processed}/{total_posts}] {pct:.0f}% ✅ {folder_name} | template={template}")
+                            print(f"  [{processed}/{total_posts}] {pct:.0f}% [OK] {folder_name} | template={template}")
                         else:
                             failed += 1
                             error = res.get("error", "Unknown")
-                            print(f"  [{processed}/{total_posts}] ❌ {folder_name}: {error}")
+                            print(f"  [{processed}/{total_posts}] [FAIL] {folder_name}: {error}")
 
                             # Move to rejected
                             reject_path = self.rejected_dir / folder_name
