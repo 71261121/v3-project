@@ -5,7 +5,7 @@
     "version": 3
   },
   "directories": {
-    "input_data": "E:\\quote_automation_v3\\data\\input\\rank for v3",
+    "input_data": "data\\input",
     "processing": "data\\processing",
     "verified": "data\\verified",
     "rejected": "data\\rejected",
