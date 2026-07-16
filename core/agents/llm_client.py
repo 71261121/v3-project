@@ -85,7 +85,7 @@ class LLMClient:
 
         self.models = {
             "strong": "google-gemini-fast",
-            "fast": "groq-fast",
+            "fast": "groq-open-fast",
         }
         self.temperature = {"generation": 0.1, "evaluation": 0.0, "evolution": 0.3}
         self.max_tokens = 8192
