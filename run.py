@@ -168,8 +168,8 @@ class Pipeline:
         return queue
 
     def run(self, limit: int = None, tier_filter: str = None, rank_filter: str = None, dry_run: bool = False, parallel: int = 1):
-        # Clamp parallel to valid range (1-5)
-        parallel = max(1, min(parallel, 5))
+        # Clamp parallel to valid range (1-100)
+        parallel = max(1, min(parallel, 100))
 
         print(f"Starting V3 pipeline on {self.input_dir}")
         queue = self.build_queue(limit=limit, tier_filter=tier_filter, resume=True)
