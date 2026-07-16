@@ -15,6 +15,7 @@ CLI flags:
   python run.py --dry-run          # Show the queue without processing
   python run.py --reset            # Clear processing cache and start fresh
   python run.py --parallel 3       # Process with 3 parallel workers (NEW)
+  python run.py --parallel 5 --posts-per-worker 2  # Each worker handles 2 posts in sequence (faster)
 """
 
 import os
@@ -197,25 +198,27 @@ class Pipeline:
         _lock = threading.Lock()
         _template_lock = threading.Lock()
 
-        def _process_item(idx, item):
-            """Process a single post — runs in worker thread."""
-            folder_name = item["folder_name"]
-            folder_path = item["folder_path"]
-
-            try:
-                result = self.run_folder(folder_name, folder_path, template_lock=_template_lock)
-                return {
-                    "success": True,
-                    "folder": folder_name,
-                    "result": result,
-                }
-            except Exception as e:
-                return {
-                    "success": False,
-                    "folder": folder_name,
-                    "error": str(e),
-                    "traceback": traceback.format_exc(),
-                }
+        def _process_chunk(chunk):
+            """Process a list of posts sequentially in one worker thread."""
+            results = []
+            for idx, item in chunk:
+                folder_name = item["folder_name"]
+                folder_path = item["folder_path"]
+                try:
+                    result = self.run_folder(folder_name, folder_path, template_lock=_template_lock)
+                    results.append({
+                        "success": True,
+                        "folder": folder_name,
+                        "result": result,
+                    })
+                except Exception as e:
+                    results.append({
+                        "success": False,
+                        "folder": folder_name,
+                        "error": str(e),
+                        "traceback": traceback.format_exc(),
+                    })
+            return results
 
         if parallel == 1:
             # --- SEQUENTIAL MODE (original behavior) ---
@@ -273,57 +276,66 @@ class Pipeline:
 
         else:
             # --- PARALLEL MODE (ThreadPoolExecutor) ---
-            print(f"Running with {parallel} parallel workers")
+            posts_per_worker = getattr(self, '_posts_per_worker', 1)
+            print(f"Running with {parallel} parallel workers ({posts_per_worker} post(s)/worker)")
             print("-" * 70)
 
+            # Chunk the queue: each worker gets posts_per_worker posts
+            indexed_queue = list(enumerate(queue))
+            chunks = [
+                indexed_queue[i:i + posts_per_worker]
+                for i in range(0, len(indexed_queue), posts_per_worker)
+            ]
+
             with ThreadPoolExecutor(max_workers=parallel) as executor:
-                # Submit all tasks
                 futures = {
-                    executor.submit(_process_item, idx, item): (idx, item)
-                    for idx, item in enumerate(queue)
+                    executor.submit(_process_chunk, chunk): chunk
+                    for chunk in chunks
                 }
 
-                # Process completed futures
                 for future in as_completed(futures):
-                    idx, item = futures[future]
-                    folder_name = item["folder_name"]
-
+                    chunk = futures[future]
                     try:
-                        res = future.result()
+                        res_list = future.result()
                     except Exception as e:
-                        res = {"success": False, "folder": folder_name, "error": str(e)}
+                        # Whole chunk failed unexpectedly
+                        res_list = [
+                            {"success": False, "folder": item["folder_name"],
+                             "error": str(e), "traceback": traceback.format_exc()}
+                            for _, item in chunk
+                        ]
 
-                    with _lock:
-                        processed += 1
+                    for res in res_list:
+                        folder_name = res["folder"]
+                        with _lock:
+                            processed += 1
 
-                        if res["success"]:
-                            succeeded += 1
-                            result = res["result"]
+                            if res["success"]:
+                                succeeded += 1
+                                result = res["result"]
 
-                            # Accumulate stage times
-                            if result and "timing" in result:
-                                t = result["timing"]
-                                stage_times["ocr"] += t.get("stage_ocr_seconds", 0)
-                                stage_times["distance"] += t.get("stage_llm_seconds", 0)
-                                stage_times["render"] += t.get("stage_render_seconds", 0)
-                                total_time += t.get("total_seconds", 0)
+                                if result and "timing" in result:
+                                    t = result["timing"]
+                                    stage_times["ocr"] += t.get("stage_ocr_seconds", 0)
+                                    stage_times["distance"] += t.get("stage_llm_seconds", 0)
+                                    stage_times["render"] += t.get("stage_render_seconds", 0)
+                                    total_time += t.get("total_seconds", 0)
 
-                            template = result.get("template_used", "unknown") if result else "unknown"
-                            pct = (processed / total_posts) * 100
-                            print(f"  [{processed}/{total_posts}] {pct:.0f}% [OK] {folder_name} | template={template}")
-                        else:
-                            failed += 1
-                            error = res.get("error", "Unknown")
-                            print(f"  [{processed}/{total_posts}] [FAIL] {folder_name}: {error}")
+                                template = result.get("template_used", "unknown") if result else "unknown"
+                                pct = (processed / total_posts) * 100
+                                print(f"  [{processed}/{total_posts}] {pct:.0f}% [OK] {folder_name} | template={template}")
+                            else:
+                                failed += 1
+                                error = res.get("error", "Unknown")
+                                print(f"  [{processed}/{total_posts}] [FAIL] {folder_name}: {error}")
 
-                            # Move to rejected
-                            reject_path = self.rejected_dir / folder_name
-                            reject_path.mkdir(parents=True, exist_ok=True)
-                            (reject_path / "error_log.txt").write_text(
-                                f"Error: {error}\n\nTraceback:\n{res.get('traceback', 'N/A')}"
-                            )
-                            self.checkpoint.save(folder_name, "FAILED")
-                            self.failed_jobs.append({"folder": folder_name, "error": error})
+                                reject_path = self.rejected_dir / folder_name
+                                reject_path.mkdir(parents=True, exist_ok=True)
+                                (reject_path / "error_log.txt").write_text(
+                                    f"Error: {error}\n\nTraceback:\n{res.get('traceback', 'N/A')}"
+                                )
+                                self.checkpoint.save(folder_name, "FAILED")
+                                self.failed_jobs.append({"folder": folder_name, "error": error})
 
         # --- FINAL SUMMARY ---
         elapsed = time.time() - start_time
@@ -343,6 +355,8 @@ class Pipeline:
         print(f"  Workers:   {parallel}")
         print(f"  Time:      {mins}m {secs}s")
         print(f"  Speed:     {speed:.1f} posts/min")
+        ppw = getattr(self, '_posts_per_worker', 1)
+        print(f"  Posts/worker: {ppw}")
         print(f"  Avg time:  {total_time/processed:.1f}s/post" if processed > 0 else "  Avg time:  N/A")
         print(f"\n  Stage breakdown:")
         print(f"    OCR:      {stage_times['ocr']:.1f}s total")
@@ -360,6 +374,7 @@ class Pipeline:
             "verified": succeeded,
             "rejected": failed,
             "parallel_workers": parallel,
+            "posts_per_worker": getattr(self, '_posts_per_worker', 1),
             "elapsed_seconds": round(elapsed, 1),
             "speed_per_min": round(speed, 1),
             "stage_times": stage_times,
@@ -683,13 +698,15 @@ def parse_args():
     parser.add_argument("--rank", type=str, default=None, help="Only process a specific rank folder (e.g. rank_631)")
     parser.add_argument("--dry-run", action="store_true", help="Show the queue without processing")
     parser.add_argument("--reset", action="store_true", help="Clear the processing cache and start fresh")
-    parser.add_argument("--parallel", type=int, default=1, help="Number of parallel workers (default: 1, max: 5)")
+    parser.add_argument("--parallel", type=int, default=1, help="Number of parallel workers (default: 1)")
+    parser.add_argument("--posts-per-worker", type=int, default=1, help="Posts each worker processes sequentially per job (default: 1, max: 5)")
     return parser.parse_args()
 
 
-def run_pipeline(limit=None, tier=None, rank=None, dry_run=False, reset=False, parallel=1):
+def run_pipeline(limit=None, tier=None, rank=None, dry_run=False, reset=False, parallel=1, posts_per_worker=1):
     settings = load_settings()
     pipeline = Pipeline(settings)
+    pipeline._posts_per_worker = max(1, min(posts_per_worker, 5))  # clamp 1-5
     if reset:
         import shutil
 
@@ -723,4 +740,4 @@ def run_pipeline(limit=None, tier=None, rank=None, dry_run=False, reset=False, p
 
 if __name__ == "__main__":
     args = parse_args()
-    run_pipeline(limit=args.limit, tier=args.tier, rank=args.rank, dry_run=args.dry_run, reset=args.reset, parallel=args.parallel)
+    run_pipeline(limit=args.limit, tier=args.tier, rank=args.rank, dry_run=args.dry_run, reset=args.reset, parallel=args.parallel, posts_per_worker=args.posts_per_worker)
