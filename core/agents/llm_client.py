@@ -144,8 +144,8 @@ class LLMClient:
     def _backoff_delay(self, attempt: int, error_type: str = None) -> float:
         """Calculate exponential backoff with jitter."""
         if error_type == "RATE_LIMIT":
-            # Special handling for 429: longer base wait + progressive increase
-            base_delay = 30.0 + (attempt * 15.0)
+            # Shorter backoff since Proxy handles 15 internal retries now
+            base_delay = 5.0 + (attempt * 2.0)
         else:
             # Standard exponential backoff: 1s, 2s, 4s, 8s, 16s
             base_delay = 1.0 * (2 ** (attempt - 1))
