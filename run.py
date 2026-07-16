@@ -25,6 +25,7 @@ import time
 import argparse
 import traceback
 import threading
+import shutil
 from datetime import datetime, timezone
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -45,6 +46,11 @@ from data_loader import DataLoader
 from checkpoint import Checkpoint
 from job_queue import JobQueue
 from llm_client import LLMClient, get_client
+
+# Phase 2 Intelligence Modules
+from core.intelligence.quality_predictor import QualityPredictor
+from core.intelligence.engagement_db import EngagementDB
+from core.intelligence.template_selector import TemplateSelector
 
 
 def load_json(filepath):
@@ -135,6 +141,13 @@ class Pipeline:
 
         self.failed_jobs = []
 
+        # Initialize Phase 2 Intelligence
+        self.engagement_db = EngagementDB()
+        self.template_selector = TemplateSelector(llm_client=self.llm_client, db=self.engagement_db)
+        # Note: ProtectedWordsValidator is slightly different from ProtectedWordsManager, 
+        # but predictor uses Manager inside by default. We'll let it use its own or None.
+        self.quality_predictor = QualityPredictor()
+
     def next_template(self, lock=None) -> str:
         """Sequential rotation through template list. Thread-safe when lock provided."""
         if lock:
@@ -212,6 +225,7 @@ class Pipeline:
                         "result": result,
                     })
                 except Exception as e:
+                    import traceback
                     results.append({
                         "success": False,
                         "folder": folder_name,
@@ -299,6 +313,7 @@ class Pipeline:
                         res_list = future.result()
                     except Exception as e:
                         # Whole chunk failed unexpectedly
+                        import traceback
                         res_list = [
                             {"success": False, "folder": item["folder_name"],
                              "error": str(e), "traceback": traceback.format_exc()}
@@ -422,6 +437,11 @@ class Pipeline:
 
             if not vision_res["cleaned_text"].strip():
                 raise ValueError("Vision Agent found no valid quote text in the image. Aborting early.")
+                
+            # NEW: Pre-flight Intelligence Check
+            pre_flight = self.quality_predictor.will_pass(vision_res["cleaned_text"])
+            if not pre_flight["pass"]:
+                raise ValueError(f"Quality Predictor rejected quote: {pre_flight['reason']} (conf: {pre_flight['confidence']})")
 
             save_json(raw_ocr, raw_ocr_cache)
             save_json(cleaned_text, cleaned_cache)
@@ -458,7 +478,20 @@ class Pipeline:
         if not render_result:
             if not distanced_text.get("distanced_text"):
                 raise ValueError("Distanced text is empty. Aborting render.")
-            selected_template = self.next_template(lock=template_lock)
+                
+            # Phase 2: Intelligent Template Selection
+            if "template" in distanced_text and distanced_text["template"]:
+                selected_template = distanced_text["template"]
+                emotion = distanced_text.get("emotion_tag", "unknown")
+            else:
+                selection = self.template_selector.select(cleaned_text.get("cleaned_text", ""))
+                selected_template = selection["template"]
+                emotion = selection["emotion_tag"]
+                # Save it back so we don't re-select on retry
+                distanced_text["template"] = selected_template
+                distanced_text["emotion_tag"] = emotion
+                save_json(distanced_text, distanced_cache)
+                
             render_result = render_post(
                 validated_input, distanced_text, self.watermark, proc_dir,
                 template=selected_template
@@ -508,6 +541,13 @@ class Pipeline:
 
         if audit["status"] == "VERIFIED":
             self._update_master_dataset(audit, validated_input, raw_ocr, cleaned_text, distanced_text, caption_data, render_result)
+            # Record successful post to EngagementDB
+            self.engagement_db.record_post(
+                shortcode=validated_input.get("shortcode", folder_name),
+                template=render_result.get("template", "unknown"),
+                emotion_tag=distanced_text.get("emotion_tag", "unknown"),
+                word_count=caption_data.get("word_count", 0)
+            )
 
         self.checkpoint.save(folder_name, "DONE")
         template_info = render_result.get("template", "unknown")

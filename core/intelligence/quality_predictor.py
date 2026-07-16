@@ -2,11 +2,11 @@
 Quality Predictor — Pre-flight gate to save LLM API calls.
 """
 import re
-from core.utils.protected_words import ProtectedWordsManager
+from core.utils.protected_words import ProtectedWordsValidator
 
 class QualityPredictor:
-    def __init__(self, protected_words_manager: ProtectedWordsManager = None):
-        self.pw_manager = protected_words_manager or ProtectedWordsManager()
+    def __init__(self, protected_words_manager: ProtectedWordsValidator = None):
+        self.pw_manager = protected_words_manager or ProtectedWordsValidator()
 
     def will_pass(self, text: str) -> dict:
         """
@@ -37,11 +37,14 @@ class QualityPredictor:
         # 3. Protected Words pre-check
         # If there are protected words, distancing is riskier but usually allowed if minimal.
         # However, if > 30% of words are protected, it's almost guaranteed to fail evaluate.
-        pw_result = self.pw_manager.check(text)
-        if not pw_result["passed"]:
-            num_protected = len(pw_result["found"])
-            if num_protected / max(1, word_count) > 0.3:
-                 return {"pass": False, "reason": f"Too many protected words ({num_protected})", "confidence": 0.85}
+        from core.utils.protected_words import NEVER_TOUCH
+        
+        orig_words = set(self.pw_manager._tokenize(text))
+        found_protected = NEVER_TOUCH & orig_words
+        num_protected = len(found_protected)
+        
+        if num_protected / max(1, word_count) > 0.3:
+             return {"pass": False, "reason": f"Too many protected words ({num_protected})", "confidence": 0.85}
 
         # Passes all static checks
         return {"pass": True, "reason": "Passed pre-flight", "confidence": 0.90}
