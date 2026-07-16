@@ -84,8 +84,8 @@ class LLMClient:
             pass
 
         self.models = {
-            "strong": "vyra-heavy-engine",
-            "fast": "groq-open-fast",
+            "strong": "google-gemini-fast",
+            "fast": "vyra-fast-engine",
         }
         self.temperature = {"generation": 0.1, "evaluation": 0.0, "evolution": 0.3}
         self.max_tokens = 8192
