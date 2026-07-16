@@ -88,7 +88,7 @@ class LLMClient:
             "fast": "tier-2-combined",
         }
         self.temperature = {"generation": 0.1, "evaluation": 0.0, "evolution": 0.3}
-        self.max_tokens = 8192
+        self.max_tokens = 1024
 
         # Statistics
         self.total_tokens_used = 0

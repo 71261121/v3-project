@@ -9,6 +9,7 @@ it's too similar (>= dedup_threshold) to ANY previous caption.
 """
 
 import json
+import threading
 from pathlib import Path
 from difflib import SequenceMatcher
 
@@ -17,6 +18,7 @@ class CaptionDeduplicator:
     def __init__(self, history_path: str, dedup_threshold: float = 0.75):
         self.history_path = Path(history_path)
         self.dedup_threshold = dedup_threshold
+        self._lock = threading.RLock()
         self.history = self._load()
 
     def _load(self) -> dict:
@@ -34,12 +36,16 @@ class CaptionDeduplicator:
             json.dump(self.history, f, indent=2, ensure_ascii=False)
 
     def check(self, new_caption: str):
-        """Returns (is_unique: bool, max_similarity_to_any_previous: float)."""
-        if not self.history:
-            return True, 0.0
+        """Returns (is_unique: bool, max_similarity_to_any_previous: float). Thread-safe."""
+        with self._lock:
+            if not self.history:
+                return True, 0.0
 
-        max_sim = 0.0
-        for _shortcode, prev_caption in self.history.items():
+            max_sim = 0.0
+            # snapshot to avoid mutation during iteration
+            history_snapshot = list(self.history.items())
+
+        for _shortcode, prev_caption in history_snapshot:
             sim = SequenceMatcher(None, new_caption[:200], prev_caption[:200]).ratio()
             max_sim = max(max_sim, sim)
 
@@ -47,8 +53,10 @@ class CaptionDeduplicator:
         return is_unique, round(max_sim, 3)
 
     def add(self, shortcode: str, caption: str):
-        self.history[shortcode] = caption
-        self._save()
+        """Thread-safe add to history."""
+        with self._lock:
+            self.history[shortcode] = caption
+            self._save()
 
 
 if __name__ == "__main__":

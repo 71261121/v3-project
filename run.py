@@ -257,7 +257,8 @@ class Pipeline:
                     print(f"  [VERIFIED] {folder_name} | template={template}")
 
                 except Exception as e:
-                    print(f"  [ERROR] {folder_name}: {e}")
+                    import traceback
+                    print(f"  [{idx+1}/{total_posts}] [FAIL] {folder_name}: {e}")
                     traceback.print_exc()
 
                     # Move to rejected / Touch a marker

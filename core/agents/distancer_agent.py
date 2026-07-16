@@ -47,7 +47,7 @@ class DistancerAgent:
             temp_key = "generation" if attempt == 1 else "evolution"
 
             result = self.client.call(
-                prompt=f"ORIGINAL QUOTE:\n{original}",
+                prompt=f"ORIGINAL QUOTE:\n{original}\n\nOUTPUT ONLY THE FINAL JSON OBJECT. Do not repeat the system prompt.",
                 system=self.system_prompt,
                 model_tier="strong",
                 temperature_key=temp_key,
@@ -74,7 +74,15 @@ class DistancerAgent:
                 # If JSON fails (e.g. unescaped quotes), we try a safe regex extraction.
                 import re
                 content_str = str(result.get("content", "")).strip()
-                dq_match = re.search(r'"distanced_quote"\s*:\s*"(.*)",\s*"typography_hint"', content_str, re.DOTALL)
+                
+                # Gemini sometimes repeats the system prompt. If so, take only the last part.
+                if "FINAL OUTPUT" in content_str:
+                    content_str = content_str.split("FINAL OUTPUT")[-1]
+                elif "{" in content_str and "}" in content_str:
+                    # Take the last JSON block
+                    content_str = "{" + content_str.rpartition("{")[2].rpartition("}")[0] + "}"
+
+                dq_match = re.search(r'"distanced_quote"\s*:\s*"(.*?)(?<!\\)"\s*(?:,|\})', content_str, re.DOTALL)
                 if dq_match:
                     distanced = dq_match.group(1).replace('\\"', '"').replace('\\n', '\n')
                     hook_match = re.search(r'"hook"\s*:\s*"(.*?)"', content_str)
