@@ -84,7 +84,7 @@ class LLMClient:
             pass
 
         self.models = {
-            "strong": "google-gemini-fast",
+            "strong": "vyra-heavy-engine",
             "fast": "groq-open-fast",
         }
         self.temperature = {"generation": 0.1, "evaluation": 0.0, "evolution": 0.3}
@@ -109,7 +109,7 @@ class LLMClient:
         with self._client_lock:
             if self._client is None or self._client.is_closed:
                 self._client = httpx.Client(
-                    timeout=httpx.Timeout(120.0, connect=30.0),
+                    timeout=httpx.Timeout(300.0, connect=30.0),
                     limits=httpx.Limits(max_connections=10, max_keepalive_connections=10, keepalive_expiry=30.0),
                     follow_redirects=True,
                 )
